@@ -5,17 +5,18 @@ import com.fasterxml.jackson.annotation.JsonValue;
 
 public enum BusType {
     STANDARD("Standard"),
-    PREMIUM("Premium");
+    PREMIUM("Premium"),
+    EXPRESS("Express");
 
     private final String label;
 
     BusType(String label) { this.label = label; }
 
     @JsonValue
-    public String label() { return label; }
+    public String getLabel() { return label; }
 
     @JsonCreator
-    public static BusType fromLabel(String value) {
+    public static BusType from(String value) {
         for (BusType t : values()) {
             if (t.label.equalsIgnoreCase(value) || t.name().equalsIgnoreCase(value)) return t;
         }

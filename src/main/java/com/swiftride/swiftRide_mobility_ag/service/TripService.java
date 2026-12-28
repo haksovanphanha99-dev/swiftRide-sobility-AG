@@ -10,4 +10,10 @@ public interface TripService {
     List<Trip> search(String from, String to, LocalDate date);
 
     Trip getById(String id);
+
+    Trip create(Trip trip);
+
+    Trip update(String id, Trip trip);
+
+    void delete(String id);
 }
