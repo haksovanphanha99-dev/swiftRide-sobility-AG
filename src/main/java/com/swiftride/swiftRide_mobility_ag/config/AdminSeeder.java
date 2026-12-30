@@ -12,19 +12,32 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 public class AdminSeeder {
 
     @Bean
-    CommandLineRunner seedAdmin(UserRepository users, PasswordEncoder encoder,
-                                @Value("${app.admin.email}") String email,
-                                @Value("${app.admin.password}") String password) {
+    CommandLineRunner seedAdmin(
+            UserRepository users,
+            PasswordEncoder encoder,
+            @Value("${app.admin.email}") String email,
+            @Value("${app.admin.password}") String password,
+            @Value("${app.admin.reset-password:false}") boolean resetPassword) {
+
         return args -> {
             String normalized = email.trim().toLowerCase();
-            if (password.isBlank() || users.existsByEmail(normalized)) return;
 
-            User admin = new User();
-            admin.setName("Admin");
-            admin.setEmail(normalized);
-            admin.setPassword(encoder.encode(password)); // stores the BCrypt hash
-            admin.setRole("admin");
+            User admin = users.findByEmail(normalized)
+                    .orElse(null);
+
+            if (admin == null) {
+                admin = new User();
+                admin.setName("Admin");
+                admin.setEmail(normalized);
+                admin.setRole("admin");
+            } else if (!resetPassword) {
+                return;
+            }
+
+            admin.setPassword(encoder.encode(password));
             users.save(admin);
+
+            System.out.println("Admin account password initialized or reset.");
         };
     }
 }
